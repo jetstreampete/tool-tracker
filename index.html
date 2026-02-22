@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Tool Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3349;
+      --accent: #f5a623;
+      --text: #e8eaf0;
+      --muted: #7a7f9a;
+      --green: #2ecc71;
+      --red: #e8441a;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 3px solid var(--accent);
+      padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .logo-icon svg { width: 20px; height: 20px; }
+    header h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.55rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    header h1 span { color: var(--accent); }
+
+    /* Tabs */
+    .tabs {
+      display: flex; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 0 16px;
+    }
+    .tab {
+      flex: 1; padding: 13px 6px; text-align: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--muted); border-bottom: 3px solid transparent;
+      cursor: pointer; transition: color .2s, border-color .2s; user-select: none;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Pages */
+    .page { display: none; padding: 20px 16px; max-width: 540px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* Section title */
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+    /* QR banner */
+    .tool-banner {
+      background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.35);
+      border-radius: 10px; padding: 12px 16px;
+      margin-bottom: 18px; display: none;
+      align-items: center; gap: 10px; font-size: 0.9rem;
+    }
+    .tool-banner.show { display: flex; }
+    .tool-banner svg { flex-shrink:0; color: var(--accent); }
+    .tool-banner strong { color: var(--accent); font-size: 1rem; }
+
+    /* Form */
+    .form-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-family: 'Barlow', sans-serif;
+      font-size: 1rem; padding: 12px 14px;
+      outline: none; transition: border-color .2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 80px; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f9a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+    }
+
+    /* Action toggle */
+    .action-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toggle-btn {
+      padding: 12px; border-radius: 8px; border: 2px solid var(--border);
+      background: var(--surface2); color: var(--muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; cursor: pointer; transition: all .2s; text-align: center;
+    }
+    .toggle-btn.selected-out { border-color: var(--accent); background: rgba(245,166,35,0.12); color: var(--accent); }
+    .toggle-btn.selected-in  { border-color: var(--green);  background: rgba(46,204,113,0.12); color: var(--green); }
+
+    .btn-submit {
+      width: 100%; padding: 15px; background: var(--accent); color: #0f1117;
+      border: none; border-radius: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.15rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.1em; cursor: pointer; transition: background .2s, transform .1s; margin-top: 4px;
+    }
+    .btn-submit:hover { background: #e09510; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { background: var(--muted); cursor: not-allowed; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--green); border-radius: 10px;
+      padding: 14px 20px; font-weight: 600; font-size: 0.95rem;
+      box-shadow: var(--shadow); transition: transform .3s ease;
+      z-index: 999; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { border-left-color: var(--red); }
+
+    /* Search */
+    .search-wrap { position: relative; margin-bottom: 18px; }
+    .search-wrap input { padding-left: 42px; }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+    .tool-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px; margin-bottom: 10px;
+      box-shadow: var(--shadow); transition: border-color .2s;
+    }
+    .tool-card:hover { border-color: var(--accent); }
+    .tool-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .tool-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; flex: 1; margin-right: 10px;
+    }
+    .badge {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 20px; flex-shrink: 0;
+    }
+    .badge-available { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+    .badge-out       { background: rgba(232,68,26,0.15);  color: var(--red);   border: 1px solid rgba(232,68,26,0.3); }
+    .tool-detail { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+    .tool-detail strong { color: var(--text); font-weight: 600; }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+    .empty-state svg { margin-bottom: 12px; opacity: 0.4; }
+
+    /* Config warning */
+    .config-warning {
+      background: rgba(232,68,26,0.1); border: 1px solid rgba(232,68,26,0.35);
+      border-radius: 10px; padding: 14px 16px;
+      font-size: 0.88rem; line-height: 1.65; margin-bottom: 18px; display: none;
+    }
+    .config-warning.show { display: block; }
+    .config-warning strong { color: var(--red); }
+    .config-warning code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.85rem; }
+
+    .refresh-btn {
+      background: none; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 8px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.88rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+      cursor: pointer; transition: all .2s; margin-bottom: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinning { animation: spin 0.8s linear infinite; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#0f1117" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </svg>
+  </div>
+  <h1>Tool <span>Tracker</span></h1>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tab-checkout" onclick="showTab('checkout')">Check Out / In</div>
+  <div class="tab" id="tab-search" onclick="showTab('search')">Search Tools</div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page active" id="page-checkout">
+  <div class="config-warning" id="configWarning">
+    ⚠️ <strong>Setup required:</strong> Open <code>index.html</code> and replace <code>YOUR_APPS_SCRIPT_URL</code> with your Google Apps Script URL. See <code>SETUP.md</code> for full instructions.
+  </div>
+
+  <div class="tool-banner" id="toolBanner">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+      <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3m0 4h4m-4 0v-4m-7 4h.01"/>
+    </svg>
+    <div>QR code scanned — <strong id="bannerToolName"></strong> pre-selected</div>
+  </div>
+
+  <div class="section-title">Log a Tool</div>
+
+  <div class="form-card">
+    <div class="form-group">
+      <label>Mechanic Name</label>
+      <input type="text" id="mechName" placeholder="Your name" autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+      <label>Tool</label>
+      <select id="toolSelect">
+        <option value="">Loading tools…</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Action</label>
+      <div class="action-toggle">
+        <div class="toggle-btn selected-out" id="btn-out" onclick="setAction('out')">⬆ Check Out</div>
+        <div class="toggle-btn" id="btn-in" onclick="setAction('in')">⬇ Return</div>
+      </div>
+    </div>
+
+    <div class="form-group" id="jobGroup">
+      <label>Job / Work Order</label>
+      <textarea id="jobNote" placeholder="Describe the job this tool is needed for…"></textarea>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="submitLog()">Submit</button>
+  </div>
+</div>
+
+<!-- SEARCH PAGE -->
+<div class="page" id="page-search">
+  <div class="section-title">Tool Status</div>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search tools…" oninput="filterTools()" />
+  </div>
+
+  <button class="refresh-btn" onclick="loadSearchData()">
+    <span id="refreshIcon">↻</span> Refresh
+  </button>
+
+  <div id="toolList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── CONFIG: replace this after deploying your Apps Script ──
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmbdg9jVfsaslaKYW-iiElYI5PC3ZYupfDcGOa6QH_5P-QMC55xr4xEB8MYi4d0N9VTA/exec';
+
+  let currentAction = 'out';
+  let currentStatus = [];
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+      document.getElementById('configWarning').classList.add('show');
+    }
+    loadTools();
+  });
+
+  // ── QR param: ?tool=Tool+Name ──
+  function checkQRParam() {
+    const params = new URLSearchParams(window.location.search);
+    const tool = params.get('tool');
+    if (!tool) return;
+    const sel = document.getElementById('toolSelect');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value.toLowerCase() === decodeURIComponent(tool).toLowerCase()) {
+        sel.value = sel.options[i].value;
+        document.getElementById('bannerToolName').textContent = sel.options[i].value;
+        document.getElementById('toolBanner').classList.add('show');
+        return;
+      }
+    }
+  }
+
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.getElementById('page-' + name).classList.add('active');
+    if (name === 'search') loadSearchData();
+  }
+
+  function setAction(a) {
+    currentAction = a;
+    document.getElementById('btn-out').className = 'toggle-btn' + (a === 'out' ? ' selected-out' : '');
+    document.getElementById('btn-in').className  = 'toggle-btn' + (a === 'in'  ? ' selected-in'  : '');
+    document.getElementById('jobGroup').style.display = a === 'out' ? 'block' : 'none';
+  }
+
+  async function loadTools() {
+    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+      populateToolSelect(['20 Ton Chainfall','15 Ft Blue Extension Ladder','MIG Welder (Blue)','5 Ton Chainfall','20 Foot Strap','Oil Barrel Dolly (Orange)']);
+      return;
+    }
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getTools`);
+      const data = await res.json();
+      populateToolSelect(data.tools || []);
+    } catch(e) {
+      populateToolSelect([]);
+    }
+  }
+
+  function populateToolSelect(tools) {
+    const sel = document.getElementById('toolSelect');
+    sel.innerHTML = '<option value="">— Select a tool —</option>';
+    tools.forEach(t => {
+      const o = document.createElement('option');
+      o.value = t; o.textContent = t; sel.appendChild(o);
+    });
+    checkQRParam();
+  }
+
+  async function submitLog() {
+    const mechName = document.getElementById('mechName').value.trim();
+    const tool     = document.getElementById('toolSelect').value;
+    const jobNote  = document.getElementById('jobNote').value.trim();
+
+    if (!mechName) { showToast('Please enter your name.', true); return; }
+    if (!tool)     { showToast('Please select a tool.', true); return; }
+    if (currentAction === 'out' && !jobNote) { showToast('Please describe the job.', true); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+
+    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+      await new Promise(r => setTimeout(r, 700));
+      showToast(currentAction === 'out' ? `${tool} checked out ✓` : `${tool} returned ✓`);
+      resetForm(); btn.disabled = false; btn.textContent = 'Submit';
+      return;
+    }
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'logEntry',
+          mechanic: mechName,
+          tool: tool,
+          type: currentAction === 'out' ? 'Check Out' : 'Return',
+          job: currentAction === 'out' ? jobNote : '—'
+        })
+      });
+      showToast(currentAction === 'out' ? `${tool} checked out ✓` : `${tool} returned ✓`);
+      resetForm();
+    } catch(e) {
+      showToast('Submission failed. Check your connection.', true);
+    }
+    btn.disabled = false; btn.textContent = 'Submit';
+  }
+
+  function resetForm() {
+    document.getElementById('mechName').value = '';
+    document.getElementById('toolSelect').value = '';
+    document.getElementById('jobNote').value = '';
+    document.getElementById('toolBanner').classList.remove('show');
+    setAction('out');
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tool');
+    window.history.replaceState({}, '', url);
+  }
+
+  async function loadSearchData() {
+    const icon = document.getElementById('refreshIcon');
+    icon.classList.add('spinning');
+    document.getElementById('toolList').innerHTML = '<div class="empty-state"><p style="color:var(--muted)">Loading…</p></div>';
+
+    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+      setTimeout(() => {
+        renderToolStatus([
+          { tool: '20 Ton Chainfall', status: 'Out', mechanic: 'Jake', job: 'Engine lift bay 3', since: '2025-01-15 08:22' },
+          { tool: '15 Ft Blue Extension Ladder', status: 'Available', mechanic: '', job: '', since: '' },
+          { tool: 'MIG Welder (Blue)', status: 'Available', mechanic: '', job: '', since: '' },
+          { tool: '5 Ton Chainfall', status: 'Out', mechanic: 'Maria', job: 'Transmission swap', since: '2025-01-15 10:05' },
+          { tool: '20 Foot Strap', status: 'Available', mechanic: '', job: '', since: '' },
+          { tool: 'Oil Barrel Dolly (Orange)', status: 'Available', mechanic: '', job: '', since: '' },
+        ]);
+        icon.classList.remove('spinning');
+      }, 500);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getStatus`);
+      const data = await res.json();
+      renderToolStatus(data.status || []);
+    } catch(e) {
+      document.getElementById('toolList').innerHTML = '<div class="empty-state"><p>Could not load data.</p></div>';
+    }
+    icon.classList.remove('spinning');
+  }
+
+  function renderToolStatus(status) {
+    currentStatus = status;
+    filterTools();
+  }
+
+  function filterTools() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = currentStatus.filter(t => t.tool.toLowerCase().includes(q));
+    const list = document.getElementById('toolList');
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <p>No tools match your search.</p></div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(t => {
+      const isOut = t.status === 'Out';
+      return `<div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-name">${t.tool}</div>
+          <div class="badge ${isOut ? 'badge-out' : 'badge-available'}">${isOut ? 'Checked Out' : 'Available'}</div>
+        </div>
+        ${isOut ? `<div class="tool-detail"><strong>${t.mechanic}</strong> · ${t.job}<br><span>Since ${t.since}</span></div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
