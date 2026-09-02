@@ -100,6 +100,7 @@
       letter-spacing: 0.1em; text-transform: uppercase;
       color: var(--muted); margin-bottom: 6px;
     }
+    label .count { color: var(--accent); }
     input, select, textarea {
       width: 100%; background: var(--surface2);
       border: 1px solid var(--border); border-radius: 8px;
@@ -113,6 +114,57 @@
     select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f9a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+    }
+
+    /* ── Multi-tool rows ───────────────────────────── */
+    .tool-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .tool-row select { flex: 1; min-width: 0; }
+    .btn-remove {
+      flex-shrink: 0; width: 46px; height: 46px; border-radius: 8px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 1.35rem; line-height: 1;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-remove:hover, .btn-remove:active { border-color: var(--red); color: var(--red); }
+    .btn-add {
+      width: 100%; padding: 13px; margin-top: 2px;
+      background: rgba(245,166,35,0.07);
+      border: 2px dashed rgba(245,166,35,0.45); border-radius: 8px;
+      color: var(--accent);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      cursor: pointer; transition: all .2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-add:hover { background: rgba(245,166,35,0.14); border-color: var(--accent); }
+    .btn-add:active { transform: scale(0.985); }
+    .btn-add svg { width: 17px; height: 17px; }
+
+    /* ── Return picker ─────────────────────────────── */
+    .pick-card {
+      background: var(--surface2); border: 2px solid var(--border);
+      border-radius: 9px; padding: 12px 14px; margin-bottom: 8px;
+      cursor: pointer; transition: all .18s;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .pick-card.selected { border-color: var(--green); background: rgba(46,204,113,0.1); }
+    .pick-box {
+      width: 22px; height: 22px; flex-shrink: 0; border-radius: 5px;
+      border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700; color: #0f1117;
+    }
+    .pick-card.selected .pick-box { background: var(--green); border-color: var(--green); }
+    .pick-body { flex: 1; min-width: 0; }
+    .pick-name {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .pick-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .picker-empty {
+      font-size: 0.87rem; color: var(--muted); line-height: 1.55;
+      padding: 12px 14px; background: var(--surface2);
+      border: 1px dashed var(--border); border-radius: 9px;
     }
 
     /* Action toggle */
@@ -138,15 +190,44 @@
     .btn-submit:active { transform: scale(0.98); }
     .btn-submit:disabled { background: var(--muted); cursor: not-allowed; }
 
+    /* ── Result summary ────────────────────────────── */
+    .result-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--green); border-radius: 12px;
+      padding: 20px; box-shadow: var(--shadow); display: none;
+    }
+    .result-card.show { display: block; }
+    .result-card.partial { border-left-color: var(--accent); }
+    .result-card.fail { border-left-color: var(--red); }
+    .result-head {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 1.3rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 14px;
+    }
+    .result-list { list-style: none; margin-bottom: 6px; }
+    .result-list li {
+      font-size: 0.92rem; line-height: 1.5; padding: 7px 0;
+      border-bottom: 1px solid var(--border); display: flex; gap: 9px; align-items: flex-start;
+    }
+    .result-list li:last-child { border-bottom: none; }
+    .result-list .mark { flex-shrink: 0; font-weight: 700; }
+    .ok  .mark { color: var(--green); }
+    .bad .mark { color: var(--red); }
+    .bad .why { color: var(--muted); font-size: 0.86rem; display: block; margin-top: 2px; }
+    .result-sub {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); margin: 14px 0 4px;
+    }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 24px; left: 50%;
-      transform: translateX(-50%) translateY(100px);
+      transform: translateX(-50%) translateY(140px);
       background: var(--surface); border: 1px solid var(--border);
       border-left: 4px solid var(--green); border-radius: 10px;
       padding: 14px 20px; font-weight: 600; font-size: 0.95rem;
       box-shadow: var(--shadow); transition: transform .3s ease;
-      z-index: 999; white-space: nowrap;
+      z-index: 999; white-space: normal; max-width: min(90vw, 420px);
+      line-height: 1.45; text-align: left;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.error { border-left-color: var(--red); }
@@ -177,19 +258,10 @@
     .badge-out       { background: rgba(232,68,26,0.15);  color: var(--red);   border: 1px solid rgba(232,68,26,0.3); }
     .tool-detail { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
     .tool-detail strong { color: var(--text); font-weight: 600; }
+    .overdue { color: var(--red); font-weight: 600; }
 
     .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
     .empty-state svg { margin-bottom: 12px; opacity: 0.4; }
-
-    /* Config warning */
-    .config-warning {
-      background: rgba(232,68,26,0.1); border: 1px solid rgba(232,68,26,0.35);
-      border-radius: 10px; padding: 14px 16px;
-      font-size: 0.88rem; line-height: 1.65; margin-bottom: 18px; display: none;
-    }
-    .config-warning.show { display: block; }
-    .config-warning strong { color: var(--red); }
-    .config-warning code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.85rem; }
 
     .refresh-btn {
       background: none; border: 1px solid var(--border); color: var(--muted);
@@ -222,31 +294,21 @@
 
 <!-- CHECKOUT PAGE -->
 <div class="page active" id="page-checkout">
-  <div class="config-warning" id="configWarning">
-    ⚠️ <strong>Setup required:</strong> Open <code>index.html</code> and replace <code>YOUR_APPS_SCRIPT_URL</code> with your Google Apps Script URL. See <code>SETUP.md</code> for full instructions.
-  </div>
 
   <div class="tool-banner" id="toolBanner">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
       <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3m0 4h4m-4 0v-4m-7 4h.01"/>
     </svg>
-    <div>QR code scanned — <strong id="bannerToolName"></strong> pre-selected</div>
+    <div>QR code scanned — <strong id="bannerToolName"></strong> added</div>
   </div>
 
-  <div class="section-title">Log a Tool</div>
+  <div class="section-title" id="formTitle">Log Tools</div>
 
-  <div class="form-card">
+  <div class="form-card" id="formCard">
     <div class="form-group">
       <label>Mechanic Name</label>
-      <input type="text" id="mechName" placeholder="Your name" autocomplete="off" />
-    </div>
-
-    <div class="form-group">
-      <label>Tool</label>
-      <select id="toolSelect">
-        <option value="">Loading tools…</option>
-      </select>
+      <input type="text" id="mechName" placeholder="Your name" autocomplete="off" oninput="onNameInput()" />
     </div>
 
     <div class="form-group">
@@ -257,12 +319,35 @@
       </div>
     </div>
 
+    <!-- Return: tools currently out to this mechanic -->
+    <div class="form-group" id="pickerGroup" style="display:none">
+      <label>Checked Out To You <span class="count" id="pickCount"></span></label>
+      <div id="myTools"></div>
+    </div>
+
+    <div class="form-group">
+      <label id="toolsLabel">Tools <span class="count" id="toolCount"></span></label>
+      <div id="toolRows"></div>
+      <button class="btn-add" id="addBtn" onclick="addToolRow()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span id="addBtnLabel">Add Tool</span>
+      </button>
+    </div>
+
     <div class="form-group" id="jobGroup">
       <label>Job / Work Order</label>
-      <textarea id="jobNote" placeholder="Describe the job this tool is needed for…"></textarea>
+      <textarea id="jobNote" placeholder="Describe the job these tools are needed for…"></textarea>
     </div>
 
     <button class="btn-submit" id="submitBtn" onclick="submitLog()">Submit</button>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-head" id="resultHead"></div>
+    <div id="resultBody"></div>
+    <button class="btn-submit" style="margin-top:18px" onclick="dismissResult()">Log More Tools</button>
   </div>
 </div>
 
@@ -287,35 +372,266 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ── CONFIG: replace this after deploying your Apps Script ──
+  // ── CONFIG ──────────────────────────────────────────────────
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmbdg9jVfsaslaKYW-iiElYI5PC3ZYupfDcGOa6QH_5P-QMC55xr4xEB8MYi4d0N9VTA/exec';
+  const API_TOKEN  = '';   // must match API_TOKEN in the Apps Script; leave '' if none is set
 
   let currentAction = 'out';
-  let currentStatus = [];
+  let currentStatus = [];      // [{tool,status,mechanic,job,since,daysOut}]
+  let allTools      = [];      // ['20 Ton Chainfall', ...]
+  let pickedReturns = new Set();
+  let pendingQRTool = null;
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
-      document.getElementById('configWarning').classList.add('show');
-    }
+    pendingQRTool = new URLSearchParams(location.search).get('tool');
     loadTools();
+    loadStatus();
   });
 
-  // ── QR param: ?tool=Tool+Name ──
-  function checkQRParam() {
-    const params = new URLSearchParams(window.location.search);
-    const tool = params.get('tool');
-    if (!tool) return;
-    const sel = document.getElementById('toolSelect');
-    for (let i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value.toLowerCase() === decodeURIComponent(tool).toLowerCase()) {
-        sel.value = sel.options[i].value;
-        document.getElementById('bannerToolName').textContent = sel.options[i].value;
+  // ── Tool rows (Add Tool / remove) ───────────────────────────
+  function makeSelect(value) {
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">— Select a tool —</option>' +
+      allTools.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    if (value) sel.value = value;
+    sel.onchange = () => { dedupeRows(sel); updateCounts(); };
+    return sel;
+  }
+
+  function addToolRow(value) {
+    const row = document.createElement('div');
+    row.className = 'tool-row';
+    const sel = makeSelect(value);
+    const rm = document.createElement('button');
+    rm.className = 'btn-remove';
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Remove tool');
+    rm.textContent = '×';
+    rm.onclick = () => { row.remove(); updateCounts(); };
+    row.appendChild(sel); row.appendChild(rm);
+    document.getElementById('toolRows').appendChild(row);
+    updateCounts();
+    return sel;
+  }
+
+  function rowSelects() {
+    return Array.from(document.querySelectorAll('#toolRows select'));
+  }
+
+  // Stop the same tool being added twice
+  function dedupeRows(changed) {
+    if (!changed.value) return;
+    const others = rowSelects().filter(s => s !== changed);
+    if (others.some(s => s.value === changed.value) || pickedReturns.has(changed.value)) {
+      showToast(changed.value + ' is already on the list.', true);
+      changed.value = '';
+    }
+  }
+
+  function selectedTools() {
+    const out = [];
+    pickedReturns.forEach(t => out.push(t));
+    rowSelects().forEach(s => { if (s.value && !out.includes(s.value)) out.push(s.value); });
+    return out;
+  }
+
+  function updateCounts() {
+    const rows = rowSelects().filter(s => s.value).length;
+    document.getElementById('toolCount').textContent = rows ? `· ${rows} selected` : '';
+    document.getElementById('pickCount').textContent =
+      pickedReturns.size ? `· ${pickedReturns.size} selected` : '';
+  }
+
+  // ── Action toggle ───────────────────────────────────────────
+  function setAction(a) {
+    currentAction = a;
+    document.getElementById('btn-out').className = 'toggle-btn' + (a === 'out' ? ' selected-out' : '');
+    document.getElementById('btn-in').className  = 'toggle-btn' + (a === 'in'  ? ' selected-in'  : '');
+    document.getElementById('jobGroup').style.display = a === 'out' ? 'block' : 'none';
+    document.getElementById('pickerGroup').style.display = a === 'in' ? 'block' : 'none';
+    document.getElementById('toolsLabel').firstChild.textContent =
+      a === 'in' ? 'Someone Else’s Tool ' : 'Tools ';
+    document.getElementById('addBtnLabel').textContent =
+      a === 'in' ? 'Add Another Tool' : 'Add Tool';
+    if (a === 'in') {
+      renderMyTools();
+      rowSelects().forEach(s => { if (!s.value) s.parentNode.remove(); });   // no empty row on returns
+    } else {
+      pickedReturns.clear();
+      if (!rowSelects().length) addToolRow();
+    }
+    updateCounts();
+  }
+
+  let nameTimer = null;
+  function onNameInput() {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(() => { if (currentAction === 'in') renderMyTools(); }, 350);
+  }
+
+  // ── Return picker ───────────────────────────────────────────
+  function renderMyTools() {
+    const name = document.getElementById('mechName').value.trim().toLowerCase();
+    const box = document.getElementById('myTools');
+
+    if (!name) {
+      box.innerHTML = '<div class="picker-empty">Enter your name above and the tools you have out will appear here.</div>';
+      pickedReturns.clear(); updateCounts(); return;
+    }
+    const mine = currentStatus.filter(t =>
+      t.status === 'Out' && String(t.mechanic || '').trim().toLowerCase() === name);
+
+    if (!mine.length) {
+      box.innerHTML = '<div class="picker-empty">Nothing is checked out under that name. If you’re returning a tool someone else took, add it below.</div>';
+      pickedReturns.clear(); updateCounts(); return;
+    }
+
+    // drop selections that are no longer valid
+    pickedReturns.forEach(t => { if (!mine.some(m => m.tool === t)) pickedReturns.delete(t); });
+
+    box.innerHTML = mine.map(t => {
+      const on = pickedReturns.has(t.tool);
+      const bits = [];
+      if (t.job && t.job !== '—') bits.push(esc(t.job));
+      if (t.since) bits.push('since ' + esc(t.since));
+      return `<div class="pick-card${on ? ' selected' : ''}" onclick="togglePick(this,'${escAttr(t.tool)}')">
+        <div class="pick-box">${on ? '✓' : ''}</div>
+        <div class="pick-body">
+          <div class="pick-name">${esc(t.tool)}</div>
+          ${bits.length ? `<div class="pick-sub">${bits.join(' · ')}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    updateCounts();
+  }
+
+  function togglePick(el, tool) {
+    if (pickedReturns.has(tool)) { pickedReturns.delete(tool); el.classList.remove('selected'); el.querySelector('.pick-box').textContent = ''; }
+    else { pickedReturns.add(tool); el.classList.add('selected'); el.querySelector('.pick-box').textContent = '✓'; }
+    updateCounts();
+  }
+
+  // ── Data loading ────────────────────────────────────────────
+  async function loadTools() {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getTools`);
+      const data = await res.json();
+      allTools = data.tools || [];
+    } catch (e) { allTools = []; }
+
+    document.getElementById('toolRows').innerHTML = '';
+    const first = addToolRow();
+
+    if (pendingQRTool) {
+      const want = decodeURIComponent(pendingQRTool).toLowerCase();
+      const match = allTools.find(t => t.toLowerCase() === want);
+      if (match) {
+        first.value = match;
+        document.getElementById('bannerToolName').textContent = match;
         document.getElementById('toolBanner').classList.add('show');
-        return;
+        updateCounts();
       }
     }
   }
 
+  async function loadStatus() {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getStatus`);
+      const data = await res.json();
+      currentStatus = data.status || [];
+    } catch (e) { currentStatus = []; }
+    if (currentAction === 'in') renderMyTools();
+  }
+
+  // ── Submit ──────────────────────────────────────────────────
+  async function submitLog() {
+    const mechName = document.getElementById('mechName').value.trim();
+    const jobNote  = document.getElementById('jobNote').value.trim();
+    const tools    = selectedTools();
+
+    if (!mechName)   { showToast('Please enter your name.', true); return; }
+    if (!tools.length) { showToast('Add at least one tool.', true); return; }
+    if (currentAction === 'out' && !jobNote) { showToast('Please describe the job.', true); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+
+    const type = currentAction === 'out' ? 'Check Out' : 'Return';
+    const job  = currentAction === 'out' ? jobNote : '—';
+
+    try {
+      let data = await post({ action: 'logBatch', token: API_TOKEN, mechanic: mechName, type, job, tools });
+
+      // Fallback for an Apps Script still running the old single-entry version
+      if (data && data.error === 'Unknown action') {
+        const ok = [];
+        for (const t of tools) {
+          await post({ action: 'logEntry', token: API_TOKEN, mechanic: mechName, type, job, tool: t });
+          ok.push(t);
+        }
+        data = { ok, skipped: [] };
+      }
+
+      if (data && data.error) { showToast(data.error, true); }
+      else { showResult(type, data.ok || [], data.skipped || []); loadStatus(); }
+
+    } catch (e) {
+      showToast('Submission failed. Check your connection and try again.', true);
+    }
+    btn.disabled = false; btn.textContent = 'Submit';
+  }
+
+  async function post(payload) {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    return res.json();
+  }
+
+  // ── Result summary ──────────────────────────────────────────
+  function showResult(type, ok, skipped) {
+    const verb = type === 'Check Out' ? 'checked out' : 'returned';
+    const card = document.getElementById('resultCard');
+    card.className = 'result-card show' +
+      (!ok.length ? ' fail' : (skipped.length ? ' partial' : ''));
+
+    document.getElementById('resultHead').textContent =
+      ok.length ? `${ok.length} tool${ok.length === 1 ? '' : 's'} ${verb}` : 'Nothing logged';
+
+    let html = '';
+    if (ok.length) {
+      html += '<ul class="result-list">' + ok.map(t =>
+        `<li class="ok"><span class="mark">✓</span><span>${esc(t)}</span></li>`).join('') + '</ul>';
+    }
+    if (skipped.length) {
+      html += '<div class="result-sub">Skipped</div><ul class="result-list">' + skipped.map(s =>
+        `<li class="bad"><span class="mark">✗</span><span>${esc(s.tool)}<span class="why">${esc(s.reason)}</span></span></li>`).join('') + '</ul>';
+    }
+    document.getElementById('resultBody').innerHTML = html;
+
+    document.getElementById('formCard').style.display = 'none';
+    document.getElementById('formTitle').textContent = 'Done';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function dismissResult() {
+    document.getElementById('resultCard').classList.remove('show');
+    document.getElementById('formCard').style.display = 'block';
+    document.getElementById('formTitle').textContent = 'Log Tools';
+    resetForm();
+  }
+
+  function resetForm() {
+    document.getElementById('jobNote').value = '';
+    document.getElementById('toolBanner').classList.remove('show');
+    pickedReturns.clear();
+    document.getElementById('toolRows').innerHTML = '';
+    addToolRow();
+    setAction('out');
+    const url = new URL(location.href);
+    url.searchParams.delete('tool');
+    history.replaceState({}, '', url);
+  }
+
+  // ── Search tab ──────────────────────────────────────────────
   function showTab(name) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -324,119 +640,19 @@
     if (name === 'search') loadSearchData();
   }
 
-  function setAction(a) {
-    currentAction = a;
-    document.getElementById('btn-out').className = 'toggle-btn' + (a === 'out' ? ' selected-out' : '');
-    document.getElementById('btn-in').className  = 'toggle-btn' + (a === 'in'  ? ' selected-in'  : '');
-    document.getElementById('jobGroup').style.display = a === 'out' ? 'block' : 'none';
-  }
-
-  async function loadTools() {
-    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
-      populateToolSelect(['20 Ton Chainfall','15 Ft Blue Extension Ladder','MIG Welder (Blue)','5 Ton Chainfall','20 Foot Strap','Oil Barrel Dolly (Orange)']);
-      return;
-    }
-    try {
-      const res = await fetch(`${SCRIPT_URL}?action=getTools`);
-      const data = await res.json();
-      populateToolSelect(data.tools || []);
-    } catch(e) {
-      populateToolSelect([]);
-    }
-  }
-
-  function populateToolSelect(tools) {
-    const sel = document.getElementById('toolSelect');
-    sel.innerHTML = '<option value="">— Select a tool —</option>';
-    tools.forEach(t => {
-      const o = document.createElement('option');
-      o.value = t; o.textContent = t; sel.appendChild(o);
-    });
-    checkQRParam();
-  }
-
-  async function submitLog() {
-    const mechName = document.getElementById('mechName').value.trim();
-    const tool     = document.getElementById('toolSelect').value;
-    const jobNote  = document.getElementById('jobNote').value.trim();
-
-    if (!mechName) { showToast('Please enter your name.', true); return; }
-    if (!tool)     { showToast('Please select a tool.', true); return; }
-    if (currentAction === 'out' && !jobNote) { showToast('Please describe the job.', true); return; }
-
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true; btn.textContent = 'Submitting…';
-
-    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
-      await new Promise(r => setTimeout(r, 700));
-      showToast(currentAction === 'out' ? `${tool} checked out ✓` : `${tool} returned ✓`);
-      resetForm(); btn.disabled = false; btn.textContent = 'Submit';
-      return;
-    }
-
-    try {
-      await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'logEntry',
-          mechanic: mechName,
-          tool: tool,
-          type: currentAction === 'out' ? 'Check Out' : 'Return',
-          job: currentAction === 'out' ? jobNote : '—'
-        })
-      });
-      showToast(currentAction === 'out' ? `${tool} checked out ✓` : `${tool} returned ✓`);
-      resetForm();
-    } catch(e) {
-      showToast('Submission failed. Check your connection.', true);
-    }
-    btn.disabled = false; btn.textContent = 'Submit';
-  }
-
-  function resetForm() {
-    document.getElementById('mechName').value = '';
-    document.getElementById('toolSelect').value = '';
-    document.getElementById('jobNote').value = '';
-    document.getElementById('toolBanner').classList.remove('show');
-    setAction('out');
-    const url = new URL(window.location.href);
-    url.searchParams.delete('tool');
-    window.history.replaceState({}, '', url);
-  }
-
   async function loadSearchData() {
     const icon = document.getElementById('refreshIcon');
     icon.classList.add('spinning');
-    document.getElementById('toolList').innerHTML = '<div class="empty-state"><p style="color:var(--muted)">Loading…</p></div>';
-
-    if (SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
-      setTimeout(() => {
-        renderToolStatus([
-          { tool: '20 Ton Chainfall', status: 'Out', mechanic: 'Jake', job: 'Engine lift bay 3', since: '2025-01-15 08:22' },
-          { tool: '15 Ft Blue Extension Ladder', status: 'Available', mechanic: '', job: '', since: '' },
-          { tool: 'MIG Welder (Blue)', status: 'Available', mechanic: '', job: '', since: '' },
-          { tool: '5 Ton Chainfall', status: 'Out', mechanic: 'Maria', job: 'Transmission swap', since: '2025-01-15 10:05' },
-          { tool: '20 Foot Strap', status: 'Available', mechanic: '', job: '', since: '' },
-          { tool: 'Oil Barrel Dolly (Orange)', status: 'Available', mechanic: '', job: '', since: '' },
-        ]);
-        icon.classList.remove('spinning');
-      }, 500);
-      return;
-    }
-
+    document.getElementById('toolList').innerHTML = '<div class="empty-state"><p>Loading…</p></div>';
     try {
       const res = await fetch(`${SCRIPT_URL}?action=getStatus`);
       const data = await res.json();
-      renderToolStatus(data.status || []);
-    } catch(e) {
+      currentStatus = data.status || [];
+      filterTools();
+    } catch (e) {
       document.getElementById('toolList').innerHTML = '<div class="empty-state"><p>Could not load data.</p></div>';
     }
     icon.classList.remove('spinning');
-  }
-
-  function renderToolStatus(status) {
-    currentStatus = status;
-    filterTools();
   }
 
   function filterTools() {
@@ -451,22 +667,33 @@
     }
     list.innerHTML = filtered.map(t => {
       const isOut = t.status === 'Out';
+      const late = isOut && t.daysOut >= 7
+        ? ` · <span class="overdue">${t.daysOut} days out</span>` : '';
       return `<div class="tool-card">
         <div class="tool-card-header">
-          <div class="tool-name">${t.tool}</div>
+          <div class="tool-name">${esc(t.tool)}</div>
           <div class="badge ${isOut ? 'badge-out' : 'badge-available'}">${isOut ? 'Checked Out' : 'Available'}</div>
         </div>
-        ${isOut ? `<div class="tool-detail"><strong>${t.mechanic}</strong> · ${t.job}<br><span>Since ${t.since}</span></div>` : ''}
+        ${isOut ? `<div class="tool-detail"><strong>${esc(t.mechanic)}</strong> · ${esc(t.job)}<br><span>Since ${esc(t.since)}${late}</span></div>` : ''}
       </div>`;
     }).join('');
   }
+
+  // ── Helpers ─────────────────────────────────────────────────
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function escAttr(s) { return esc(s).replace(/\\/g,'&#92;'); }
 
   function showToast(msg, isError = false) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.className = 'toast' + (isError ? ' error' : '');
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 4200);
   }
 </script>
 </body>
