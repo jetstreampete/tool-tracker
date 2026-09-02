@@ -384,6 +384,8 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     pendingQRTool = new URLSearchParams(location.search).get('tool');
+    document.getElementById('toolRows').innerHTML =
+      '<div class="tool-row"><select disabled><option>Loading tools…</option></select></div>';
     loadTools();
     loadStatus();
   });
@@ -520,6 +522,11 @@
     } catch (e) { allTools = []; }
 
     document.getElementById('toolRows').innerHTML = '';
+    if (!allTools.length) {
+      document.getElementById('toolRows').innerHTML =
+        '<div class="picker-empty">Couldn\u2019t load the tool list. Check your signal and pull down to refresh.</div>';
+      return;
+    }
     const first = addToolRow();
 
     if (pendingQRTool) {
